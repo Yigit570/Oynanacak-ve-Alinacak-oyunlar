@@ -16,7 +16,7 @@ const PLATFORMS = {
 };
 const STATUS = { queue: 'Sırada', playing: 'Oynuyorum', done: 'Bitti' };
 const SORTS = {
-  owned: { added: 'Son eklenen', name: 'Ada göre', score: 'Puana göre', short: 'Kısadan uzuna', long: 'Uzundan kısaya', year: 'Yeniden eskiye' },
+  owned: { added: 'Son eklenen', name: 'Ada göre', score: 'Puana göre', short: 'Kısadan uzuna', long: 'Uzundan kısaya', year: 'Yeniden eskiye', old: 'Eskiden yeniye' },
   wishlist: { added: 'Son eklenen', price: 'Ucuzdan pahalıya', cut: 'En büyük indirim', score: 'Puana göre', short: 'Kısadan uzuna', name: 'Ada göre' },
 };
 
@@ -154,6 +154,7 @@ function visibleGames() {
     short: (a, b) => (a.hltb?.main ?? INF) - (b.hltb?.main ?? INF),
     long: (a, b) => (b.hltb?.main ?? -1) - (a.hltb?.main ?? -1),
     year: (a, b) => (b.year ?? 0) - (a.year ?? 0),
+    old: (a, b) => (a.year ?? INF) - (b.year ?? INF),
     price: (a, b) => (a.best?.priceTRY ?? INF) - (b.best?.priceTRY ?? INF),
     cut: (a, b) => (b.best?.cut ?? 0) - (a.best?.cut ?? 0),
   };
