@@ -1,0 +1,11 @@
+# Metin dosyaları depoda LF olarak saklanır
+* text=auto eol=lf
+
+# Windows betikleri CRLF kalmalı, yoksa cmd.exe düzgün çalıştırmaz
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.ico binary

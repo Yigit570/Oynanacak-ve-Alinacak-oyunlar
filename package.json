@@ -1,0 +1,13 @@
+{
+  "name": "raf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oynanacak ve alınacak oyunlar için kişisel raf",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

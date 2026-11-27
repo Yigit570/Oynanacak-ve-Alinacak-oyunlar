@@ -1,0 +1,24 @@
+# Kişisel veriler: oyun listesi ve ayarlar (ITAD API anahtarı burada)
+data/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Ortam değişkenleri
+.env
+.env.*
+
+# Geçici dosyalar
+*.tmp
+*.log
+
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Claude Code yerel ayarları
+.claude/settings.local.json
