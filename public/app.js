@@ -237,7 +237,7 @@ function renderToolbar() {
 
 function cardHTML(g, i) {
   const s = g.metacritic?.score ?? null;
-  const delay = `style="--d:${Math.min(i, 20) * 35}ms"`;
+  const delay = `style="animation-delay:${Math.min(i, 20) * 25}ms"`;
   const h = hours(g.hltb?.main);
   const meta = [g.year && `<span>${g.year}</span>`, h && `<span class="hl">${h}</span>`].filter(Boolean).join('');
 
