@@ -137,7 +137,8 @@ function visibleGames() {
   const tab = state.tab;
   let list = state.games.filter(g => g.list === tab);
   if (tab === 'owned') {
-    if (state.status !== 'all') list = list.filter(g => (g.status || 'queue') === state.status);
+    // "Hepsi" biten oyunları göstermez; onlar yalnızca "Bitti" filtresinde
+    list = list.filter(g => state.status === 'all' ? g.status !== 'done' : (g.status || 'queue') === state.status);
     if (state.plat !== 'all') list = list.filter(g => g.platforms?.includes(state.plat));
   } else if (state.onlyCut) {
     list = list.filter(g => g.best?.cut > 0);
