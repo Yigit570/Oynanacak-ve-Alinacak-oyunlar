@@ -354,7 +354,7 @@ function renderDrawer() {
     </form>` : '';
 
   const warn = g.hltbFailed && !g.hltb?.main
-    ? `<p class="hint warn">HowLongToBeat’ten süre alınamadı. “Düzelt”e basıp oyunun HLTB linkini yapıştırırsan oradan çekerim.</p>` : '';
+    ? `<p class="hint warn">HowLongToBeat’ten süre alınamadı. “Düzelt”e basıp ana hikâye süresini elle girebilirsin.</p>` : '';
 
   let listSection = '';
   if (g.list === 'owned') {

@@ -142,8 +142,24 @@ async function search(q) {
 // ---------------------------------------------------------------- HowLongToBeat
 
 const HLTB = 'https://howlongtobeat.com';
+const HLTB_PAUSE = 30 * 60 * 1000;
 let hltbToken = null;
 let hltbTokenAt = 0;
+let hltbPausedUntil = 0;
+
+// HLTB'nin önündeki bot kontrolü ("Client Challenge") sunucudan gelen istekleri durdurabiliyor:
+// o zaman JSON ya da oyun sayfası yerine JavaScript çalıştırmayı isteyen bir HTML sayfası döner.
+class HltbBlocked extends Error {
+  constructor() { super('HowLongToBeat sunucudan gelen istekleri bot kontrolüne takıyor'); }
+}
+const hltbChallenged = text => /<title>Client Challenge<\/title>|\/_fs-ch-/.test(text);
+
+async function hltbJSON(url, opts) {
+  const text = await getText(url, { ...opts, headers: { Accept: 'application/json', Referer: HLTB + '/', ...opts?.headers } });
+  if (hltbChallenged(text)) throw new HltbBlocked();
+  try { return JSON.parse(text); }
+  catch { throw new Error(`HowLongToBeat JSON yerine başka bir şey döndürdü (${url.split('?')[0]})`); }
+}
 
 async function hltbSearch(title) {
   const terms = String(title).replace(/[™®©:]/g, ' ').split(/\s+/).filter(Boolean);
@@ -168,14 +184,14 @@ async function hltbSearch(title) {
 
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!hltbToken || Date.now() - hltbTokenAt > 10 * 60 * 1000 || attempt > 0) {
-      const init = await getJSON(`${HLTB}/api/search/site/init?t=${Date.now()}`, { headers: { Referer: HLTB + '/' } });
+      const init = await hltbJSON(`${HLTB}/api/search/site/init?t=${Date.now()}`);
       hltbToken = init.token;
       hltbTokenAt = Date.now();
     }
     try {
-      const d = await getJSON(`${HLTB}/api/search/site`, {
+      const d = await hltbJSON(`${HLTB}/api/search/site`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Referer: HLTB + '/', 'x-auth-token': hltbToken },
+        headers: { 'Content-Type': 'application/json', 'x-auth-token': hltbToken },
         body,
       });
       return d.data || [];
@@ -201,10 +217,19 @@ function hltbFromRecord(r) {
 }
 
 async function hltbFind(title, steamAppId) {
-  if (process.env.RAF_NO_HLTB_SEARCH) return { failed: true };
+  if (process.env.RAF_NO_HLTB_SEARCH || Date.now() < hltbPausedUntil) return { failed: true };
   let results;
   try { results = await hltbSearch(title); }
-  catch (e) { console.warn('HLTB araması başarısız:', e.message); return { failed: true }; }
+  catch (e) {
+    if (e instanceof HltbBlocked) {
+      // Her oyunda aynı engele çarpıp konsolu doldurmamak için bir süre hiç denemiyoruz.
+      hltbPausedUntil = Date.now() + HLTB_PAUSE;
+      console.warn(`${e.message}; HLTB araması ${HLTB_PAUSE / 60000} dakika duraklatıldı. Süreyi oyunun “Düzelt” penceresinden elle girebilirsin.`);
+    } else {
+      console.warn('HLTB araması başarısız:', e.message);
+    }
+    return { failed: true };
+  }
   if (!results.length) return null;
   const n = norm(title);
   const best =
@@ -221,6 +246,7 @@ async function hltbFromPage(input) {
   const id = String(input).match(/(\d{2,})/)?.[1];
   if (!id) throw new Error('Geçerli bir HowLongToBeat linki ya da oyun numarası değil');
   const html = await getText(`${HLTB}/game/${id}`);
+  if (hltbChallenged(html)) throw new Error('HowLongToBeat şu an sunucudan gelen istekleri engelliyor. Ana hikâye süresini elle girebilirsin.');
   const m = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/);
   const g = m && JSON.parse(m[1])?.props?.pageProps?.game?.data?.game?.[0];
   if (!g) throw new Error('HowLongToBeat sayfası okunamadı');
